@@ -44,11 +44,13 @@
 #   yours   /var/lib/psiphon-settings/settings.json -- region + mode, edited
 #           by the `psiphon` command (see psiphon-tui.sh).
 # =============================================================================
-{ ... }:
+{ inputs, ... }:
 {
   flake.nixosModules.psiphon =
     { pkgs, lib, config, ... }:
     let
+      # sing-box 1.14.4 in current nixpkgs fails to build (cgo LDFLAGS); use the previous nixpkgs' build.
+      sing-box = inputs.nixpkgs-prev.legacyPackages.${pkgs.stdenv.hostPlatform.system}.sing-box;
       rev = "33ff79e89260f3adf92e846b96b3369b86a819d8";
       uid = 2391;
 
@@ -210,7 +212,7 @@
         bindsTo = [ "psiphon.service" ];   # psiphon stops -> this stops
         serviceConfig = {
           ExecCondition = isVpnMode;
-          ExecStart = "${lib.getExe pkgs.sing-box} run -c ${tunConfig} -D /var/lib/psiphon-tun";
+          ExecStart = "${lib.getExe sing-box} run -c ${tunConfig} -D /var/lib/psiphon-tun";
           StateDirectory = "psiphon-tun";
           Restart = "on-failure";
           RestartSec = 3;

@@ -11,6 +11,12 @@
     # what is taken from it:   nix flake update nixpkgs-latest
     nixpkgs-latest.url = "github:nixos/nixpkgs/nixos-unstable";
 
+    # The nixpkgs this config used before the 2026-11-28 update, for the few packages that newer nixpkgs broke:
+    #   noctalia-shell (v4; removed in favour of noctalia v5, a beta rewrite with a new settings format)
+    #   sing-box (1.14.4 fails to build: cgo rejects -l:libcronet.a)
+    # Drop each use once it is fixed upstream / migrated.
+    nixpkgs-prev.url = "github:nixos/nixpkgs/13043924aaa7375ce482ebe2494338e058282925";
+
     # -- structure ---------------------------------------------------------
     # flake-parts splits a flake into small composable modules.
     # import-tree then auto-imports every .nix file under ./modules, which is

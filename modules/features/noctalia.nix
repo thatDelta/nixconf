@@ -27,10 +27,11 @@
 { inputs, ... }:
 {
   perSystem =
-    { pkgs, ... }:
+    { pkgs, system, ... }:
     {
       packages.myNoctalia = inputs.wrapper-modules.wrappers.noctalia-shell.wrap {
         inherit pkgs;
+        package = inputs.nixpkgs-prev.legacyPackages.${system}.noctalia-shell;
 
         settings = (builtins.fromJSON (builtins.readFile ./noctalia.json)).settings;
       };

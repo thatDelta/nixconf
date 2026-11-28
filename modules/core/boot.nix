@@ -14,7 +14,10 @@
 
         # Keep the boot menu readable. Without a limit, every single rebuild
         # adds an entry and the list grows forever.
-        systemd-boot.configurationLimit = 20;
+        systemd-boot.configurationLimit = 3;
+
+        # memtest86+ (free, GPL) as a boot-menu entry: RAM test outside any OS.
+        systemd-boot.memtest86.enable = true;
       };
 
       # Newest stable kernel. Worth having on recent laptop hardware for

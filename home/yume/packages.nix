@@ -32,7 +32,7 @@ let
   #
   # TO UPDATE: curl -fsSL https://downloads.claude.ai/claude-code-releases/latest
   # gives the latest version string; then
-  #   curl -fsSL https://downloads.claude.ai/claude-code-releases/<version>/manifest.json
+  #   curl -fsSL https://downloads.claude.ai/claude-code-releases/<version>/manifest.zst.json
   #     -o home/yume/pkgs/claude-code-manifest.json
   # replaces the pinned manifest below (this is the exact command nixpkgs'
   # own update.sh for this package uses, so the checksums are Anthropic's

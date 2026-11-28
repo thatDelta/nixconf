@@ -29,7 +29,7 @@
       services.gnome.gnome-keyring.enable = true;
 
       services.dbus.packages = with pkgs; [
-        gcr        # the "unlock your keyring" prompt
+        gcr_3      # the "unlock your keyring" prompt (was `gcr`, i.e. gcr 3.x, before nixpkgs made the ABI explicit)
         libsecret  # the client library apps link against
       ];
 
