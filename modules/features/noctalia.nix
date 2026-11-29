@@ -10,15 +10,13 @@
 #   noctalia normally keeps mutable settings in ~/.config/noctalia/settings.json
 #   and rewrites that file whenever you change something in its settings panel.
 #
-#   Here the settings are declared instead: noctalia.json in this directory is
-#   baked into a wrapped build of the program. That makes the look of the bar
-#   reproducible and version-controlled, at the cost of the settings panel's
-#   changes not surviving a rebuild.
+#   Here noctalia.json in this directory is the starting point: on first start
+#   it is copied to ~/.config/noctalia, and from then on the settings panel
+#   edits that copy, so changes persist across reboots and rebuilds.
 #
-#   TO CHANGE THE BAR:  edit noctalia.json, then rebuild.
-#   TO EXPERIMENT:      change it live in the settings panel, then copy the
-#                       values you liked out of ~/.config/noctalia/settings.json
-#                       into noctalia.json so they stick.
+#   TO CHANGE THE BAR:  just use the settings panel.
+#   TO SAVE IT IN GIT:  copy ~/.config/noctalia/settings.json over noctalia.json.
+#   TO RESET:           delete ~/.config/noctalia/settings.json, restart the shell.
 #
 # The package is exposed as a flake output (`myNoctalia`) rather than
 # installed here, because the profile wraps it once more to inject runtime
@@ -48,6 +46,11 @@
                 rm Services/Compositor/HyprlandService.qml Services/Compositor/SwayService.qml
               '';
             });
+
+        # Settings live in ~/.config/noctalia (writable), so changes made in the settings panel survive reboots
+        # and rebuilds. noctalia.json below only SEEDS it: files already there are never overwritten. To reset to
+        # noctalia.json, delete ~/.config/noctalia/settings.json and restart the shell.
+        outOfStoreConfig = "/home/delta/.config/noctalia";
 
         settings = (builtins.fromJSON (builtins.readFile ./noctalia.json)).settings;
       };
