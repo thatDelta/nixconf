@@ -27,11 +27,27 @@
 { inputs, ... }:
 {
   perSystem =
-    { pkgs, system, ... }:
+    { pkgs, ... }:
     {
       packages.myNoctalia = inputs.wrapper-modules.wrappers.noctalia-shell.wrap {
         inherit pkgs;
-        package = inputs.nixpkgs-prev.legacyPackages.${system}.noctalia-shell;
+        # noctalia-shell v4 + noctalia-qs were removed from nixpkgs (2026-10-22, "use noctalia v5"). Their recipes
+        # are vendored in ./_noctalia-v4 (from nixpkgs 1559d3d) and built against the CURRENT nixpkgs, so Qt/Mesa
+        # match the system graphics driver (taking the old nixpkgs' build gave "EGL not available", no bar).
+        # noctalia-qs is built without Hyprland/i3 (see _noctalia-v4/noctalia-qs.nix), so their backends, which
+        # import those QML modules, are replaced by empty Items; the niri backend is untouched.
+        package =
+          (pkgs.callPackage ./_noctalia-v4/noctalia-shell.nix {
+            noctalia-qs = pkgs.callPackage ./_noctalia-v4/noctalia-qs.nix { };
+          }).overrideAttrs
+            (o: {
+              postPatch = (o.postPatch or "") + ''
+                substituteInPlace Services/Compositor/CompositorService.qml \
+                  --replace-fail 'HyprlandService {' 'Item {' \
+                  --replace-fail 'SwayService {' 'Item {'
+                rm Services/Compositor/HyprlandService.qml Services/Compositor/SwayService.qml
+              '';
+            });
 
         settings = (builtins.fromJSON (builtins.readFile ./noctalia.json)).settings;
       };
