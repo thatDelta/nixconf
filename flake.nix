@@ -12,6 +12,7 @@
     nixpkgs-latest.url = "github:nixos/nixpkgs/nixos-unstable";
 
     # The nixpkgs the system ran before the 2026-11-28 update (1559d3d), for the few packages that newer nixpkgs broke:
+    #   noctalia-shell 4.7.7 (v4 removed in favour of the v5 beta rewrite) + its Mesa
     #   sing-box (1.14.4 fails to build: cgo rejects -l:libcronet.a)
     # Drop each use once it is fixed upstream / migrated.
     nixpkgs-prev.url = "github:nixos/nixpkgs/1559d3daa3ecc813a650b79375ea61b6741b8746";

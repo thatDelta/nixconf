@@ -26,26 +26,22 @@
 {
   perSystem =
     { pkgs, ... }:
+    let
+      prevPkgs = inputs.nixpkgs-prev.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+    in
     {
       packages.myNoctalia = inputs.wrapper-modules.wrappers.noctalia-shell.wrap {
         inherit pkgs;
-        # noctalia-shell v4 + noctalia-qs were removed from nixpkgs (2026-10-22, "use noctalia v5"). Their recipes
-        # are vendored in ./_noctalia-v4 (from nixpkgs 1559d3d) and built against the CURRENT nixpkgs, so Qt/Mesa
-        # match the system graphics driver (taking the old nixpkgs' build gave "EGL not available", no bar).
-        # noctalia-qs is built without Hyprland/i3 (see _noctalia-v4/noctalia-qs.nix), so their backends, which
-        # import those QML modules, are replaced by empty Items; the niri backend is untouched.
-        package =
-          (pkgs.callPackage ./_noctalia-v4/noctalia-shell.nix {
-            noctalia-qs = pkgs.callPackage ./_noctalia-v4/noctalia-qs.nix { };
-          }).overrideAttrs
-            (o: {
-              postPatch = (o.postPatch or "") + ''
-                substituteInPlace Services/Compositor/CompositorService.qml \
-                  --replace-fail 'HyprlandService {' 'Item {' \
-                  --replace-fail 'SwayService {' 'Item {'
-                rm Services/Compositor/HyprlandService.qml Services/Compositor/SwayService.qml
-              '';
-            });
+        # noctalia v4 was removed from nixpkgs (2026-10-22, "use noctalia v5", a beta rewrite). We keep running the
+        # exact 4.7.7 build from the nixpkgs this system used before (input nixpkgs-prev). Its Qt can't load the
+        # system's newer Mesa ("EGL not available" -> no bar), so it is pointed at the Mesa from that same nixpkgs.
+        # Apps started from the launcher are spawned by niri, so these variables don't reach them.
+        package = prevPkgs.noctalia-shell;
+        env = {
+          __EGL_VENDOR_LIBRARY_FILENAMES = "${prevPkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json";
+          GBM_BACKENDS_PATH = "${prevPkgs.mesa}/lib/gbm";
+          LIBGL_DRIVERS_PATH = "${prevPkgs.mesa}/lib/dri";
+        };
 
         # Settings live in ~/.config/noctalia (writable), so changes made in the settings panel survive reboots
         # and rebuilds. noctalia.json below only SEEDS it: files already there are never overwritten. To reset to

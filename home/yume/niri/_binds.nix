@@ -61,7 +61,7 @@ in
   # ===========================================================================
   "Mod+T".spawn._args = [ terminal ];              # terminal
   "Mod+Return".spawn._args = [ terminal ];         # terminal (niri default)
-  "Mod+E".spawn._args = [ fileManager ];           # files
+  "Mod+E".spawn._args = [ terminal "-e" fileManager ];  # files (yazi is a terminal app, so open it in kitty)
   "Mod+B".spawn._args = [ browser ];               # browser
   "Mod+C".spawn._args = [ codeEditor ] ++ codeEditorArgs;
 
